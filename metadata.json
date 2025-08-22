@@ -1,0 +1,7 @@
+{
+  "name": "Copy of Real Estate AI Task Manager",
+  "description": "An intelligent task management application for real estate agencies. Users can input tasks via text or voice, and the Gemini API will parse and structure the information. It allows for task assignment, tracking, and team management.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
