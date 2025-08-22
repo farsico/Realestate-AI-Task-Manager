@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { Settings, User } from '../../types';
+import { Settings, User, AiProviderType } from '../../types';
 
 interface WizardProps {
     onComplete: (settings: Settings, users: User[]) => void;
 }
+
+const TOTAL_STEPS = 6;
 
 const Wizard: React.FC<WizardProps> = ({ onComplete }) => {
     const [step, setStep] = useState(1);
@@ -13,7 +15,10 @@ const Wizard: React.FC<WizardProps> = ({ onComplete }) => {
         contactNumber: '',
         speechApiUrl: 'https://partai.gw.isahab.ir/speechRecognition/v1/file',
         speechApiToken: '',
-        geminiApiKey: ''
+        aiProvider: AiProviderType.Gemini,
+        aiApiKey: '',
+        externalDbApiUrl: '',
+        externalDbApiKey: ''
     });
     const [admin, setAdmin] = useState({ name: '', username: '', password: '' });
     const [team, setTeam] = useState<{name: string}[]>([]);
@@ -27,11 +32,11 @@ const Wizard: React.FC<WizardProps> = ({ onComplete }) => {
             setError('لطفا تمام فیلدهای اطلاعات بنگاه را پر کنید.');
             return;
         }
-        if (step === 2 && (!settings.geminiApiKey)) {
+        if (step === 2 && (!settings.aiApiKey)) {
             setError('لطفا کلید API هوش مصنوعی را وارد کنید.');
             return;
         }
-        if (step === 3 && (!admin.name || !admin.username || !admin.password)) {
+        if (step === 4 && (!admin.name || !admin.username || !admin.password)) {
             setError('لطفا تمام فیلدهای مدیر اصلی را پر کنید.');
             return;
         }
@@ -73,6 +78,17 @@ const Wizard: React.FC<WizardProps> = ({ onComplete }) => {
         onComplete(settings, allUsers);
     };
 
+    const getApiKeyLabel = () => {
+        switch (settings.aiProvider) {
+            case AiProviderType.Gemini:
+                return "کلید API هوش مصنوعی (Gemini)";
+            case AiProviderType.OpenAI:
+                return "کلید API هوش مصنوعی (OpenAI)";
+            default:
+                return "کلید API هوش مصنوعی";
+        }
+    }
+
     const renderStep = () => {
         switch (step) {
             case 1: // Agency Info
@@ -84,29 +100,52 @@ const Wizard: React.FC<WizardProps> = ({ onComplete }) => {
                         <InputField label="شماره تماس" type="tel" value={settings.contactNumber} onChange={e => setSettings({...settings, contactNumber: e.target.value})} />
                     </div>
                 );
-            case 2: // API Keys
+            case 2: // AI & Speech API Keys
                 return (
                     <div>
-                        <h2 className="text-2xl font-bold mb-4">۲. کلیدهای API</h2>
-                         <InputField label="کلید API هوش مصنوعی (Gemini)" value={settings.geminiApiKey} onChange={e => setSettings({...settings, geminiApiKey: e.target.value})} />
-                        <InputField label="آدرس API گفتار به متن" value={settings.speechApiUrl} onChange={e => setSettings({...settings, speechApiUrl: e.target.value})} />
-                        <InputField label="توکن API گفتار به متن" value={settings.speechApiToken} onChange={e => setSettings({...settings, speechApiToken: e.target.value})} />
+                        <h2 className="text-2xl font-bold mb-4">۲. تنظیمات API</h2>
+                         <label className="block mb-4">
+                            <span className="text-gray-700">ارائه‌دهنده هوش مصنوعی (AI Provider)</span>
+                            <select 
+                                value={settings.aiProvider} 
+                                onChange={e => setSettings({...settings, aiProvider: e.target.value as AiProviderType})} 
+                                className="mt-1 block w-full rounded-lg border border-gray-300 p-2"
+                            >
+                                <option value={AiProviderType.Gemini}>Google Gemini</option>
+                                <option value={AiProviderType.OpenAI}>OpenAI (GPT)</option>
+                            </select>
+                        </label>
+                        <InputField label={getApiKeyLabel()} value={settings.aiApiKey} onChange={e => setSettings({...settings, aiApiKey: e.target.value})} />
+                        <hr className="my-4"/>
+                        <InputField label="آدرس API گفتار به متن (اختیاری)" value={settings.speechApiUrl} onChange={e => setSettings({...settings, speechApiUrl: e.target.value})} />
+                        <InputField label="توکن API گفتار به متن (اختیاری)" value={settings.speechApiToken} onChange={e => setSettings({...settings, speechApiToken: e.target.value})} />
                     </div>
                 );
-            case 3: // Admin User
+            case 3: // External Database
+                return (
+                    <div>
+                        <h2 className="text-2xl font-bold mb-4">۳. پایگاه داده خارجی (اختیاری)</h2>
+                        <p className="text-sm text-gray-600 mb-4">
+                            برای داشتن نسخه پشتیبان، می‌توانید یک آدرس API برای ارسال اطلاعات وارد کنید. این برنامه نمی‌تواند مستقیم به دیتابیس وصل شود. شما باید یک API بسازید که اطلاعات را دریافت و ذخیره کند.
+                        </p>
+                        <InputField label="آدرس API پایگاه داده" placeholder="https://your-backend.com/api/save" value={settings.externalDbApiUrl || ''} onChange={e => setSettings({...settings, externalDbApiUrl: e.target.value})} />
+                        <InputField label="کلید API پایگاه داده (اختیاری)" placeholder="برای احراز هویت" value={settings.externalDbApiKey || ''} onChange={e => setSettings({...settings, externalDbApiKey: e.target.value})} />
+                    </div>
+                );
+            case 4: // Admin User
                 return (
                      <div>
-                        <h2 className="text-2xl font-bold mb-4">۳. ایجاد کاربر مدیر</h2>
+                        <h2 className="text-2xl font-bold mb-4">۴. ایجاد کاربر مدیر</h2>
                         <p className="text-sm text-gray-600 mb-4">این کاربر برای ورود به پنل تنظیمات استفاده خواهد شد.</p>
                         <InputField label="نام کامل مدیر" value={admin.name} onChange={e => setAdmin({...admin, name: e.target.value})} />
                         <InputField label="نام کاربری" value={admin.username} onChange={e => setAdmin({...admin, username: e.target.value})} />
                         <InputField label="رمز عبور" type="password" value={admin.password} onChange={e => setAdmin({...admin, password: e.target.value})} />
                     </div>
                 );
-            case 4: // Team Members
+            case 5: // Team Members
                 return (
                     <div>
-                         <h2 className="text-2xl font-bold mb-4">۴. افزودن همکاران (اختیاری)</h2>
+                         <h2 className="text-2xl font-bold mb-4">۵. افزودن همکاران (اختیاری)</h2>
                         <p className="text-sm text-gray-600 mb-4">برای همکاران یک نام کاربری ساده و رمز عبور پیش‌فرض `changeme` ساخته خواهد شد.</p>
                         <div className="flex">
                             <InputField label="" value={newMemberName} onChange={e => setNewMemberName(e.target.value)} placeholder="نام همکار" />
@@ -122,12 +161,13 @@ const Wizard: React.FC<WizardProps> = ({ onComplete }) => {
                         </ul>
                     </div>
                 );
-            case 5: // Summary & Finish
+            case 6: // Summary & Finish
                 return (
                     <div>
-                        <h2 className="text-2xl font-bold mb-4">۵. تایید و پایان</h2>
+                        <h2 className="text-2xl font-bold mb-4">۶. تایید و پایان</h2>
                         <p className="mb-4">لطفا اطلاعات زیر را بررسی کرده و در صورت صحت، دکمه "پایان نصب" را بزنید.</p>
                         <p><strong>نام بنگاه:</strong> {settings.agencyName}</p>
+                        <p><strong>ارائه‌دهنده AI:</strong> {settings.aiProvider}</p>
                         <p><strong>نام کاربری مدیر:</strong> {admin.username}</p>
                         <p><strong>تعداد همکاران:</strong> {team.length}</p>
                     </div>
@@ -143,7 +183,7 @@ const Wizard: React.FC<WizardProps> = ({ onComplete }) => {
                 {error && <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">{error}</div>}
                 
                 <div className="my-4 h-2 bg-gray-200 rounded-full overflow-hidden">
-                    <div className="h-2 bg-blue-600 rounded-full transition-all duration-300" style={{width: `${(step / 5) * 100}%`}}></div>
+                    <div className="h-2 bg-blue-600 rounded-full transition-all duration-300" style={{width: `${(step / TOTAL_STEPS) * 100}%`}}></div>
                 </div>
 
                 <div className="min-h-[250px]">
@@ -155,8 +195,8 @@ const Wizard: React.FC<WizardProps> = ({ onComplete }) => {
                          {step > 1 && <button onClick={handleBack} className="px-6 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400">قبلی</button>}
                     </div>
                     <div>
-                        {step < 5 && <button onClick={handleNext} className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">بعدی</button>}
-                        {step === 5 && <button onClick={handleFinish} className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">پایان نصب</button>}
+                        {step < TOTAL_STEPS && <button onClick={handleNext} className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">بعدی</button>}
+                        {step === TOTAL_STEPS && <button onClick={handleFinish} className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">پایان نصب</button>}
                     </div>
                 </div>
             </div>

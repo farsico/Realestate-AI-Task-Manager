@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { User, ParsedData, Settings } from '../types';
-import { parseTextWithGemini } from '../services/geminiService';
+import { parseTextWithAi } from '../services/geminiService';
 import { sendAudioToApi } from '../services/speechService';
 import { useVoiceRecorder } from '../hooks/useVoiceRecorder';
 
@@ -64,24 +64,24 @@ const ChatView: React.FC<ChatViewProps> = ({ users, onCreateTask, showAlert, set
     const handleParseText = async (text: string) => {
         if (!text.trim()) return;
 
-        if (!settings.geminiApiKey) {
-            showAlert('لطفا کلید API هوش مصنوعی (Gemini) را در بخش تنظیمات وارد کنید.', 'error');
+        if (!settings.aiApiKey) {
+            showAlert('لطفا کلید API هوش مصنوعی را در بخش تنظیمات وارد کنید.', 'error');
             return;
         }
 
         setIsTyping(true);
         try {
-            const result = await parseTextWithGemini(text, settings.geminiApiKey);
+            const result = await parseTextWithAi(text, settings);
             if (result) {
                 setParsedData(result);
             } else {
                 showAlert('پاسخ هوش مصنوعی قابل پردازش نبود.', 'error');
             }
         } catch (error: any) {
-            console.error("Gemini API Error:", error);
+            console.error("AI API Error:", error);
             let errorMessage = 'خطا در ارتباط با سرویس هوش مصنوعی. لطفاً دوباره تلاش کنید.';
             if (error?.message) {
-                if (error.message.includes('API key not valid')) {
+                 if (error.message.includes('API key not valid') || error.message.includes('Incorrect API key')) {
                     errorMessage = 'خطای هوش مصنوعی: کلید API معتبر نیست. لطفا از تنظیم صحیح آن در بخش تنظیمات اطمینان حاصل کنید.';
                 } else if (error.message.includes('429')) {
                     errorMessage = 'خطای هوش مصنوعی: تعداد درخواست‌ها بیش از حد مجاز است. لطفا کمی بعد دوباره تلاش کنید.';

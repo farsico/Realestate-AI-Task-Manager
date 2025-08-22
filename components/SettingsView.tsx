@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Settings, User, Task } from '../types';
+import { Settings, User, Task, AiProviderType } from '../types';
 import ReassignMemberModal from './modals/ReassignMemberModal';
 
 interface SettingsViewProps {
@@ -61,6 +61,18 @@ const SettingsView: React.FC<SettingsViewProps> = ({ settings, onSave, users, on
             setUserToDelete(null);
         }
     };
+    
+    const getApiKeyLabel = () => {
+        switch (localSettings.aiProvider) {
+            case AiProviderType.Gemini:
+                return "کلید API هوش مصنوعی (Gemini):";
+            case AiProviderType.OpenAI:
+                return "کلید API هوش مصنوعی (OpenAI):";
+            default:
+                return "کلید API هوش مصنوعی:";
+        }
+    }
+
 
     return (
         <div className="p-4">
@@ -72,9 +84,29 @@ const SettingsView: React.FC<SettingsViewProps> = ({ settings, onSave, users, on
                 </SettingsSection>
                 
                 <SettingsSection title="تنظیمات API">
+                     <label className="block">
+                        <span className="text-gray-700">ارائه‌دهنده هوش مصنوعی (AI Provider):</span>
+                        <select 
+                            value={localSettings.aiProvider} 
+                            onChange={e => setLocalSettings({...localSettings, aiProvider: e.target.value as AiProviderType})} 
+                            className="mt-1 block w-full rounded-lg border border-gray-300 p-2"
+                        >
+                            <option value={AiProviderType.Gemini}>Google Gemini</option>
+                            <option value={AiProviderType.OpenAI}>OpenAI (GPT)</option>
+                        </select>
+                    </label>
+                    <InputField label={getApiKeyLabel()} placeholder="کلید API خود را اینجا وارد کنید" value={localSettings.aiApiKey || ''} onChange={(e) => setLocalSettings({ ...localSettings, aiApiKey: e.target.value })} />
+                    <hr/>
                     <InputField label="آدرس API گفتار به متن:" placeholder="https://partai.gw.isahab.ir/speechRecognition/v1/file" value={localSettings.speechApiUrl || ''} onChange={(e) => setLocalSettings({ ...localSettings, speechApiUrl: e.target.value })} />
                     <InputField label="توکن (Token) گفتار به متن:" placeholder="توکن دریافتی از سرویس‌دهنده" value={localSettings.speechApiToken || ''} onChange={(e) => setLocalSettings({ ...localSettings, speechApiToken: e.target.value })} />
-                    <InputField label="کلید API هوش مصنوعی (Gemini):" placeholder="کلید API خود را اینجا وارد کنید" value={localSettings.geminiApiKey || ''} onChange={(e) => setLocalSettings({ ...localSettings, geminiApiKey: e.target.value })} />
+                </SettingsSection>
+
+                <SettingsSection title="همگام‌سازی با پایگاه داده خارجی (اختیاری)">
+                     <p className="text-sm text-gray-500">
+                        برای پشتیبان‌گیری، می‌توانید اطلاعات را به API اختصاصی خود ارسال کنید. برنامه پس از هر تغییر، داده‌ها را به این آدرس POST می‌کند.
+                     </p>
+                    <InputField label="آدرس API پایگاه داده:" placeholder="https://your-backend.com/api/save" value={localSettings.externalDbApiUrl || ''} onChange={(e) => setLocalSettings({ ...localSettings, externalDbApiUrl: e.target.value })} />
+                    <InputField label="کلید API پایگاه داده (اختیاری):" placeholder="برای احراز هویت در هدر 'Authorization: Bearer'" value={localSettings.externalDbApiKey || ''} onChange={(e) => setLocalSettings({ ...localSettings, externalDbApiKey: e.target.value })} />
                 </SettingsSection>
 
                 <SettingsSection title="مدیریت کاربران">

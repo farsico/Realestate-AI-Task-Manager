@@ -30,13 +30,25 @@ export interface User {
     role: 'admin' | 'member';
 }
 
+export enum AiProviderType {
+    Gemini = 'gemini',
+    OpenAI = 'openai',
+}
+
 export interface Settings {
     agencyName: string;
     agencyOwner: string;
     contactNumber: string;
     speechApiUrl: string;
     speechApiToken: string;
-    geminiApiKey: string;
+    
+    // AI Settings
+    aiProvider: AiProviderType;
+    aiApiKey: string;
+
+    // External DB Sync Settings
+    externalDbApiUrl?: string;
+    externalDbApiKey?: string;
 }
 
 export interface AlertMessage {
