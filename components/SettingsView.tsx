@@ -97,7 +97,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ settings, onSave, users, on
                     </label>
                     <InputField label={getApiKeyLabel()} placeholder="کلید API خود را اینجا وارد کنید" value={localSettings.aiApiKey || ''} onChange={(e) => setLocalSettings({ ...localSettings, aiApiKey: e.target.value })} />
                     <hr/>
-                    <InputField label="آدرس API گفتار به متن:" placeholder="https://partai.gw.isahab.ir/speechRecognition/v1/file" value={localSettings.speechApiUrl || ''} onChange={(e) => setLocalSettings({ ...localSettings, speechApiUrl: e.target.value })} />
+                    <InputField label="آدرس API گفتار به متن:" placeholder="https://partai.gw.isahab.ir/speech/v1/recognize/file" value={localSettings.speechApiUrl || ''} onChange={(e) => setLocalSettings({ ...localSettings, speechApiUrl: e.target.value })} />
                     <InputField label="توکن (Token) گفتار به متن:" placeholder="توکن دریافتی از سرویس‌دهنده" value={localSettings.speechApiToken || ''} onChange={(e) => setLocalSettings({ ...localSettings, speechApiToken: e.target.value })} />
                 </SettingsSection>
 

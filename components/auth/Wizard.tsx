@@ -13,7 +13,7 @@ const Wizard: React.FC<WizardProps> = ({ onComplete }) => {
         agencyName: '',
         agencyOwner: '',
         contactNumber: '',
-        speechApiUrl: 'https://partai.gw.isahab.ir/speechRecognition/v1/file',
+        speechApiUrl: 'https://partai.gw.isahab.ir/speech/v1/recognize/file',
         speechApiToken: '',
         aiProvider: AiProviderType.Gemini,
         aiApiKey: '',

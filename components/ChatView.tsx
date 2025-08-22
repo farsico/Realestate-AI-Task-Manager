@@ -42,11 +42,22 @@ const ChatView: React.FC<ChatViewProps> = ({ users, onCreateTask, showAlert, set
                 showAlert('متنی از صوت شما تشخیص داده نشد.', 'error');
             }
         } catch (error: any) {
+            let errorMessage = 'خطا در تبدیل گفتار به متن. لطفا دوباره تلاش کنید.';
             if (error instanceof TypeError && error.message.includes('Failed to fetch')) {
-                 showAlert('خطا: ارتباط با سرویس گفتار به دلیل محدودیت امنیتی مرورگر (CORS) برقرار نشد.', 'error');
-            } else {
-                 showAlert('خطا در تبدیل گفتار به متن. لطفا از اعتبار آدرس و توکن خود مطمئن شوید.', 'error');
+                errorMessage = 'خطا: ارتباط با سرویس گفتار به دلیل محدودیت امنیتی مرورگر (CORS) برقرار نشد.';
+            } else if (error?.message) {
+                const lowerCaseError = error.message.toLowerCase();
+                if (lowerCaseError.includes('404') || lowerCaseError.includes('not found')) {
+                    errorMessage = 'خطا: آدرس API گفتار به متن اشتباه است (404 Not Found). لطفا آن را در تنظیمات بررسی کنید.';
+                } else if (lowerCaseError.includes('401') || lowerCaseError.includes('unauthorized')) {
+                    errorMessage = 'خطا: توکن API گفتار به متن نامعتبر است (401 Unauthorized). لطفا آن را در تنظیمات بررسی کنید.';
+                } else if (lowerCaseError.includes('400') || lowerCaseError.includes('bad request')) {
+                    errorMessage = 'خطا: درخواست ارسال شده به سرویس گفتار نامعتبر است (400 Bad Request).';
+                } else {
+                    errorMessage = 'خطا در ارتباط با سرویس گفتار. لطفا از اعتبار آدرس و توکن خود مطمئن شوید.';
+                }
             }
+            showAlert(errorMessage, 'error');
         } finally {
             setMicrophoneMessage('');
         }
